@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de Banco de Horas · PP&C BPO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ppc-navy: #1a2e4a;
+    --ppc-blue: #1f5c9e;
+    --ppc-mid: #2d7dd2;
+    --ppc-light: #e8f2fc;
+    --green: #1a7a4a;
+    --green-bg: #e6f5ed;
+    --red: #b83232;
+    --red-bg: #faeaea;
+    --gray-50: #f7f8fa;
+    --gray-100: #eef0f4;
+    --gray-200: #dde1e9;
+    --gray-400: #9aa3b2;
+    --gray-600: #5c6678;
+    --gray-800: #2a3142;
+    --white: #ffffff;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-card: 0 2px 8px rgba(26,46,74,0.10), 0 8px 32px rgba(26,46,74,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; line-height: 1.6; }
+
+  header { background: var(--ppc-navy); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 36px; height: 36px; background: var(--ppc-mid); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: white; }
+  .logo-text { font-size: 15px; font-weight: 600; color: white; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .header-badge { font-size: 11px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); }
+
+  .hero { background: linear-gradient(135deg, var(--ppc-navy) 0%, var(--ppc-blue) 100%); padding: 3rem 2rem 4rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); }
+  .hero h1 { font-size: clamp(22px,4vw,32px); font-weight: 600; color: white; margin-bottom: 8px; position: relative; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.65); max-width: 420px; margin: 0 auto; position: relative; }
+  .hero-pills { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; position: relative; }
+  .pill { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.08); }
+
+  main { max-width: 720px; margin: -2rem auto 4rem; padding: 0 1.25rem; position: relative; z-index: 1; }
+
+  .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--gray-100); animation: fadeUp 0.35s ease both; }
+  .card:nth-child(2) { animation-delay: 0.05s; }
+  .card:nth-child(3) { animation-delay: 0.10s; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+  .card-icon { width: 34px; height: 34px; background: var(--ppc-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-icon svg { width: 18px; height: 18px; stroke: var(--ppc-blue); fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--gray-800); }
+  .card-sub { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+
+  .tabs { display: flex; background: var(--gray-100); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 1.25rem; }
+  .tab-btn { flex: 1; padding: 7px 10px; font-size: 13px; font-family: 'DM Sans', sans-serif; border: none; background: transparent; color: var(--gray-600); border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.18s; }
+  .tab-btn.active { background: var(--white); color: var(--ppc-navy); box-shadow: 0 1px 4px rgba(26,46,74,0.12); }
+
+  .upload-zone { border: 2px dashed var(--gray-200); border-radius: var(--radius-sm); padding: 2rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--gray-50); }
+  .upload-zone:hover, .upload-zone.dragging { border-color: var(--ppc-mid); background: var(--ppc-light); }
+  .upload-icon { width: 44px; height: 44px; background: var(--ppc-light); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+  .upload-icon svg { width: 22px; height: 22px; stroke: var(--ppc-blue); fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .upload-zone p { font-size: 14px; color: var(--gray-600); }
+  .upload-zone .hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+  #fileInput { display: none; }
+
+  .parsed-info { margin-top: 12px; background: var(--green-bg); border: 1px solid #a3d9be; border-radius: var(--radius-sm); padding: 12px 14px; display: none; }
+  .pi-name { font-size: 14px; font-weight: 600; color: var(--green); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .pi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px,1fr)); gap: 6px; }
+  .pi-item { background: white; border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+  .pi-item .pi-label { color: var(--gray-400); margin-bottom: 2px; }
+  .pi-item .pi-val { font-weight: 600; color: var(--gray-800); font-family: 'DM Mono', monospace; font-size: 13px; }
+  .pi-item .pi-val.pos { color: var(--green); }
+  .pi-item .pi-val.neg { color: var(--red); }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--gray-600); letter-spacing: 0.02em; }
+  .field input { font-family: 'DM Mono', monospace; font-size: 14px; padding: 0 12px; height: 40px; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200); background: var(--white); color: var(--gray-800); width: 100%; transition: border-color 0.15s; }
+  .field input:focus { outline: none; border-color: var(--ppc-mid); }
+
+  .salary-wrapper { position: relative; }
+  .salary-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--gray-400); pointer-events: none; font-weight: 500; }
+  .salary-wrapper input { padding-left: 36px; font-family: 'DM Sans', sans-serif; }
+
+  .info-box { background: var(--ppc-light); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: var(--ppc-blue); display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+  .info-box svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; stroke: var(--ppc-blue); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .btn-calc { width: 100%; padding: 13px; font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; border-radius: var(--radius-sm); background: var(--ppc-blue); color: white; border: none; cursor: pointer; margin-top: 1rem; transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-calc:hover { background: var(--ppc-navy); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(31,92,158,0.3); }
+  .btn-calc:active { transform: translateY(0); }
+  .btn-calc svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #resultSection { display: none; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 8px; margin-bottom: 1rem; }
+  .metric { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .metric .mlabel { font-size: 11px; color: var(--gray-400); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .metric .mval { font-size: 18px; font-weight: 600; color: var(--gray-800); font-family: 'DM Mono', monospace; }
+  .metric .mval.pos { color: var(--green); }
+  .metric .mval.neg { color: var(--red); }
+
+  .result-highlight { border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .result-highlight.positive { background: var(--green-bg); border: 1.5px solid #a3d9be; }
+  .result-highlight.negative { background: var(--red-bg); border: 1.5px solid #e8b4b4; }
+  .result-highlight.zero { background: var(--gray-100); border: 1.5px solid var(--gray-200); }
+  .rh-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .result-highlight.positive .rh-eyebrow { color: var(--green); }
+  .result-highlight.negative .rh-eyebrow { color: var(--red); }
+  .result-highlight.zero .rh-eyebrow { color: var(--gray-600); }
+  .rh-valor { font-size: 36px; font-weight: 600; font-family: 'DM Mono', monospace; letter-spacing: -1px; line-height: 1; }
+  .result-highlight.positive .rh-valor { color: var(--green); }
+  .result-highlight.negative .rh-valor { color: var(--red); }
+  .result-highlight.zero .rh-valor { color: var(--gray-800); }
+  .rh-sub { font-size: 12px; margin-top: 6px; }
+  .result-highlight.positive .rh-sub { color: #2a9d6f; }
+  .result-highlight.negative .rh-sub { color: #c04040; }
+  .result-highlight.zero .rh-sub { color: var(--gray-400); }
+  .rh-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .result-highlight.positive .rh-icon { background: #b8e6cf; }
+  .result-highlight.negative .rh-icon { background: #f0baba; }
+  .result-highlight.zero .rh-icon { background: var(--gray-200); }
+  .rh-icon svg { width: 26px; height: 26px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .result-highlight.positive .rh-icon svg { stroke: var(--green); }
+  .result-highlight.negative .rh-icon svg { stroke: var(--red); }
+  .result-highlight.zero .rh-icon svg { stroke: var(--gray-600); }
+
+  .breakdown-title { font-size: 12px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 13.5px; }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-label { color: var(--gray-600); display: flex; align-items: center; gap: 6px; }
+  .breakdown-label .mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gray-400); }
+  .breakdown-val { font-weight: 600; font-family: 'DM Mono', monospace; }
+  .breakdown-val.pos { color: var(--green); }
+  .breakdown-val.neg { color: var(--red); }
+  .divider-total { border-top: 2px solid var(--gray-200); padding-top: 10px; margin-top: 4px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+
+  .alert-box { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12.5px; color: var(--gray-600); display: flex; gap: 8px; align-items: flex-start; margin-top: 1rem; }
+  .alert-box svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; stroke: var(--gray-400); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .loading { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 13px; display: none; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--gray-200); border-top-color: var(--ppc-blue); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--gray-400); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">PP&C</div>
+    <div>
+      <div class="logo-text">PP&C BPO</div>
+      <div class="logo-sub">audit · tax · advisory</div>
+    </div>
+  </div>
+  <span class="header-badge">Banco de Horas 2026</span>
+</header>
+
+<div class="hero">
+  <h1>Calculadora de Banco de Horas</h1>
+  <p>Suba seu espelho de ponto e saiba quanto você vai receber ao fechar o quadrimestre.</p>
+  <div class="hero-pills">
+    <span class="pill">📅 01/04 – 31/07/2026</span>
+    <span class="pill">⏱ 220h mensais</span>
+    <span class="pill">60% · 80% · 100%</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Espelho de ponto</div>
+        <div class="card-sub">PDF mensal emitido pelo Pontotel</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('upload')">📎 Subir PDF</button>
+      <button class="tab-btn" onclick="switchTab('manual')">✏️ Inserir manualmente</button>
+    </div>
+
+    <div id="uploadSection">
+      <div class="upload-zone" id="dropZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="event.preventDefault(); this.classList.add('dragging')"
+        ondragleave="this.classList.remove('dragging')"
+        ondrop="handleDrop(event)">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        </div>
+        <p>Clique para selecionar ou arraste o PDF aqui</p>
+        <p class="hint">Espelho de ponto emitido pelo Pontotel</p>
+      </div>
+      <input type="file" id="fileInput" accept=".pdf" onchange="handleFile(event)" />
+      <div class="loading" id="loadingMsg"><span class="spinner"></span> Lendo PDF...</div>
+      <div class="parsed-info" id="parsedInfo">
+        <div class="pi-name">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          PDF lido com sucesso — <span id="piNome"></span>
+        </div>
+        <div class="pi-grid" id="piGrid"></div>
+      </div>
+    </div>
+
+    <div id="manualSection" style="display:none;">
+      <div class="field-grid">
+        <div class="field"><label>H. extra 60% (hh:mm)</label><input type="text" id="m60" placeholder="04:46" maxlength="5" oninput="maskTime(this)" /></div>
+        <div class="field"><label>H. extra 80% (hh:mm)</label><input type="text" id="m80" placeholder="00:00" maxlength="5" oninput="maskTime(this)" /></div>
+        <div class="field"><label>H. extra 100% (hh:mm)</label><input type="text" id="m100" placeholder="00:00" maxlength="5" oninput="maskTime(this)" /></div>
+        <div class="field"><label>Atrasos / débitos (hh:mm)</label><input type="text" id="mAtraso" placeholder="05:12" maxlength="5" oninput="maskTime(this)" /></div>
+      </div>
+      <div class="info-box" style="margin-top:12px;">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Preencha os totais consolidados do banco de horas conforme o espelho de ponto.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Salário mensal bruto</div>
+        <div class="card-sub">Informe seu salário para calcular o valor por hora</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Salário bruto (R$)</label>
+      <div class="salary-wrapper">
+        <span class="salary-prefix">R$</span>
+        <input type="number" id="salario" placeholder="2500,00" step="0.01" min="0" />
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:10px;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Valor/hora = Salário ÷ 220h. Extras pagas com acréscimo de 60%, 80% ou 100% conforme o acordo.
+    </div>
+    <button class="btn-calc" onclick="calcular()">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Calcular banco de horas
+    </button>
+  </div>
+
+  <div class="card" id="resultSection">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Resultado do banco de horas</div>
+        <div class="card-sub">Quadrimestre 01/04 – 31/07/2026</div>
+      </div>
+    </div>
+    <div class="metrics" id="metricsArea"></div>
+    <div id="resultHighlight"></div>
+    <div style="margin-top:1rem;">
+      <div class="breakdown-title">Detalhamento do cálculo</div>
+      <div id="breakdownArea"></div>
+    </div>
+    <div class="alert-box">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="alertMsg"></span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  PP&C Serviços de BPO Ltda · Calculadora interna · Acordo de banco de horas quadrimestral (01/04/2026 – 31/07/2026)
+</footer>
+
+<script>
+var HORAS_MES  = 220;
+var parsedData = null;
+var activeTab  = 'upload';
+var pdfReady   = false;
+
+// Carrega PDF.js dinamicamente
+(function() {
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  s.onload = function() {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    pdfReady = true;
+  };
+  document.head.appendChild(s);
+})();
+
+function switchTab(tab) {
+  activeTab = tab;
+  var btns = document.querySelectorAll('.tab-btn');
+  btns[0].classList.toggle('active', tab === 'upload');
+  btns[1].classList.toggle('active', tab === 'manual');
+  document.getElementById('uploadSection').style.display = tab === 'upload' ? '' : 'none';
+  document.getElementById('manualSection').style.display = tab === 'manual' ? '' : 'none';
+  if (tab === 'manual') parsedData = null;
+}
+
+function maskTime(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (v.length > 4) v = v.slice(0, 4);
+  if (v.length > 2) v = v.slice(0, 2) + ':' + v.slice(2);
+  el.value = v;
+}
+
+function parseHHMM(str) {
+  if (!str) return 0;
+  str = String(str).trim();
+  var neg = str.indexOf('-') !== -1;
+  var clean = str.replace(/[^0-9:]/g, '');
+  var parts = clean.split(':');
+  if (parts.length < 2) return 0;
+  var mins = (parseInt(parts[0]) || 0) * 60 + (parseInt(parts[1]) || 0);
+  return neg ? -mins : mins;
+}
+
+function minsToHHMM(mins) {
+  var abs = Math.abs(mins);
+  var h = Math.floor(abs / 60);
+  var m = abs % 60;
+  return (mins < 0 ? '-' : '') + pad(h) + ':' + pad(m);
+}
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function brl(val) {
+  return Math.abs(val).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragging');
+  var file = event.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function handleFile(event) {
+  var file = event.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  if (!pdfReady) {
+    alert('A biblioteca PDF ainda está carregando. Aguarde alguns segundos e tente novamente.');
+    return;
+  }
+  document.getElementById('loadingMsg').style.display = 'block';
+  document.getElementById('parsedInfo').style.display = 'none';
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var typedArray = new Uint8Array(e.target.result);
+    pdfjsLib.getDocument({ data: typedArray }).promise.then(function(pdf) {
+      var allPromises = [];
+      var textByPage = [];
+      for (var i = 1; i <= pdf.numPages; i++) {
+        (function(pageNum) {
+          allPromises.push(
+            pdf.getPage(pageNum).then(function(page) {
+              return page.getTextContent().then(function(content) {
+                textByPage[pageNum - 1] = content.items.map(function(s) { return s.str; }).join(' ');
+              });
+            })
+          );
+        })(i);
+      }
+      Promise.all(allPromises).then(function() {
+        var fullText = textByPage.join('\n');
+        parsedData = extractFromText(fullText);
+        showParsedResult(file.name, parsedData);
+      });
+    }).catch(function(err) {
+      showUploadError();
+      console.error('PDF.js error:', err);
+    });
+  };
+  reader.onerror = function() { showUploadError(); };
+  reader.readAsArrayBuffer(file);
+}
+
+function extractFromText(text) {
+  var r = { nome: '', periodo: '', e60: 0, e80: 0, e100: 0, atraso: 0, saldoBH: 0 };
+
+  var nomeM = text.match(/Nome:\s*\d+\s*[-–]\s*([A-ZÁÉÍÓÚÂÊÎÔÛÃÕÇÀÈÌÒÙÄËÏÖÜ\s]+?)(?=Local|PIS|Fun|Depto|CPF|\n)/i);
+  if (nomeM) r.nome = nomeM[1].trim().split(/\s+/).slice(0, 3).join(' ');
+
+  var perM = text.match(/Per[íi]odo de (\d+\/\d+) at[eé] (\d+\/\d+)/i);
+  if (perM) r.periodo = perM[1] + ' a ' + perM[2];
+
+  // Banco de horas — página 2 do espelho Pontotel
+  var saldoM = text.match(/Saldo\s+(-?\d{1,3}:\d{2})/);
+  if (saldoM) r.saldoBH = parseHHMM(saldoM[1]);
+
+  var e60M = text.match(/H\.\s*Extra\s*60%\s+(\d{1,3}:\d{2})/i);
+  if (e60M) r.e60 = parseHHMM(e60M[1]);
+
+  var e80M = text.match(/H\.E\.\s*Extra\s*80%\s+(\d{1,3}:\d{2})/i);
+  if (e80M) r.e80 = parseHHMM(e80M[1]);
+
+  var e100M = text.match(/H\.E\.\s*Extraord\s+100%\s+(\d{1,3}:\d{2})/i);
+  if (e100M) r.e100 = parseHHMM(e100M[1]);
+
+  // Atraso total do banco (formato: "Atraso 05:12 (05:12)")
+  var atrasoM = text.match(/Atraso\s+(\d{1,3}:\d{2})\s+\(/);
+  if (atrasoM) r.atraso = parseHHMM(atrasoM[1]);
+
+  return r;
+}
+
+function piItem(label, val, cls) {
+  return '<div class="pi-item"><div class="pi-label">' + label + '</div><div class="pi-val ' + cls + '">' + val + '</div></div>';
+}
+
+function showParsedResult(filename, d) {
+  document.getElementById('loadingMsg').style.display = 'none';
+  document.getElementById('dropZone').innerHTML =
+    '<div class="upload-icon" style="background:#e6f5ed;">' +
+    '<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#1a7a4a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>' +
+    '<p style="color:#1a7a4a;font-weight:500;">' + filename + '</p>' +
+    '<p class="hint">Clique para trocar o arquivo</p>';
+
+  document.getElementById('piNome').textContent = d.nome || 'Colaborador';
+  document.getElementById('piGrid').innerHTML =
+    piItem('Período', d.periodo || '—', '') +
+    piItem('Extra 60%', minsToHHMM(d.e60), 'pos') +
+    piItem('Extra 80%', minsToHHMM(d.e80), 'pos') +
+    piItem('Extra 100%', minsToHHMM(d.e100), 'pos') +
+    piItem('Atrasos', minsToHHMM(d.atraso), d.atraso > 0 ? 'neg' : '') +
+    piItem('Saldo BH', minsToHHMM(d.saldoBH), d.saldoBH >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('parsedInfo').style.display = 'block';
+}
+
+function showUploadError() {
+  document.getElementById('loadingMsg').style.display = 'none';
+  document.getElementById('dropZone').innerHTML =
+    '<div class="upload-icon" style="background:#faeaea;">' +
+    '<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#b83232;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>' +
+    '<p style="color:#b83232;">Erro ao ler o PDF.</p>' +
+    '<p class="hint">Use a aba "Inserir manualmente" ou verifique o arquivo.</p>';
+}
+
+// ── CÁLCULO PRINCIPAL ────────────────────────────────────────────
+function calcular() {
+  var salario = parseFloat(document.getElementById('salario').value);
+  if (!salario || salario <= 0) {
+    alert('Por favor, informe o salário mensal bruto.');
+    return;
+  }
+
+  var e60, e80, e100, atraso;
+
+  if (activeTab === 'upload') {
+    if (!parsedData) {
+      alert('Suba o PDF do espelho de ponto primeiro.');
+      return;
+    }
+    e60    = parsedData.e60;
+    e80    = parsedData.e80;
+    e100   = parsedData.e100;
+    atraso = parsedData.atraso;
+  } else {
+    e60    = parseHHMM(document.getElementById('m60').value);
+    e80    = parseHHMM(document.getElementById('m80').value);
+    e100   = parseHHMM(document.getElementById('m100').value);
+    atraso = parseHHMM(document.getElementById('mAtraso').value);
+  }
+
+  // Valor da hora normal
+  var valorHora = salario / HORAS_MES;
+
+  // Valor de cada tipo de hora extra (hora normal × fator)
+  var val60    = (e60    / 60) * valorHora * 1.60;
+  var val80    = (e80    / 60) * valorHora * 1.80;
+  var val100   = (e100   / 60) * valorHora * 2.00;
+  // Atrasos: desconta o valor da hora normal (sem acréscimo)
+  var valAtraso = (atraso / 60) * valorHora;
+
+  var totalCredito = val60 + val80 + val100;
+  var saldoLiq     = totalCredito - valAtraso;
+  var saldoBHmins  = (e60 + e80 + e100) - atraso;
+
+  var isPos = saldoLiq >  0.005;
+  var isNeg = saldoLiq < -0.005;
+  var cls   = isPos ? 'positive' : isNeg ? 'negative' : 'zero';
+
+  // Métricas auxiliares
+  document.getElementById('metricsArea').innerHTML =
+    metric('Valor/hora', 'R$&nbsp;' + valorHora.toFixed(2), '') +
+    metric('Extras acumuladas', minsToHHMM(e60 + e80 + e100), 'pos') +
+    metric('Atrasos acumulados', minsToHHMM(atraso), atraso > 0 ? 'neg' : '') +
+    metric('Saldo banco', minsToHHMM(saldoBHmins), saldoBHmins >= 0 ? 'pos' : 'neg');
+
+  // Bloco de destaque com o valor em R$
+  var eyebrow = isPos ? '💰 Valor a receber no fechamento' : isNeg ? '⚠️ Valor a descontar do salário' : '✅ Banco equilibrado';
+  var subtext = isPos
+    ? 'Pago como hora extra na folha do mês seguinte ao fechamento (31/07/2026), se não houver compensação em folgas.'
+    : isNeg
+    ? 'Poderá ser descontado do salário se o saldo não for compensado em horas trabalhadas até 31/07/2026.'
+    : 'Seu banco está zerado — nenhum valor a receber ou descontar no fechamento.';
+  var iconSvg = isPos
+    ? '<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'
+    : isNeg
+    ? '<svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>'
+    : '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+  document.getElementById('resultHighlight').innerHTML =
+    '<div class="result-highlight ' + cls + '">' +
+      '<div class="rh-left">' +
+        '<div class="rh-eyebrow">' + eyebrow + '</div>' +
+        '<div class="rh-valor">R$ ' + brl(saldoLiq) + '</div>' +
+        '<div class="rh-sub">' + subtext + '</div>' +
+      '</div>' +
+      '<div class="rh-icon">' + iconSvg + '</div>' +
+    '</div>';
+
+  // Detalhamento linha a linha
+  document.getElementById('breakdownArea').innerHTML =
+    brow('Horas extras 60%',  minsToHHMM(e60),    '+ R$ ' + brl(val60),    'pos') +
+    brow('Horas extras 80%',  minsToHHMM(e80),    '+ R$ ' + brl(val80),    'pos') +
+    brow('Horas extras 100%', minsToHHMM(e100),   '+ R$ ' + brl(val100),   'pos') +
+    brow('Atrasos / débitos', minsToHHMM(atraso), '− R$ ' + brl(valAtraso),'neg') +
+    '<div class="divider-total">' +
+      '<span style="font-family:\'DM Sans\',sans-serif;">Saldo líquido</span>' +
+      '<span style="font-family:\'DM Mono\',monospace;color:' +
+        (isPos ? 'var(--green)' : isNeg ? 'var(--red)' : 'var(--gray-800)') + '">' +
+        (isNeg ? '− ' : '+ ') + 'R$ ' + brl(saldoLiq) +
+      '</span>' +
+    '</div>';
+
+  document.getElementById('alertMsg').textContent =
+    'Cálculo: salário R$ ' + brl(salario) + ' ÷ 220h = R$ ' + valorHora.toFixed(4) + '/h. ' +
+    'Extra 60% = hora × 1,60 | Extra 80% = hora × 1,80 | Extra 100% = hora × 2,00. ' +
+    'Atrasos descontados pelo valor simples da hora normal.';
+
+  var sec = document.getElementById('resultSection');
+  sec.style.display = '';
+  setTimeout(function() { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+}
+
+function metric(label, val, cls) {
+  return '<div class="metric"><div class="mlabel">' + label + '</div><div class="mval ' + cls + '">' + val + '</div></div>';
+}
+
+function brow(label, tempo, val, cls) {
+  return '<div class="breakdown-row">' +
+    '<span class="breakdown-label">' + label + ' <span class="mono">(' + tempo + ')</span></span>' +
+    '<span class="breakdown-val ' + cls + '">' + val + '</span>' +
+    '</div>';
+}
+</script>
+</body>
+</html>
